@@ -56,7 +56,7 @@
     @user_projects.each do |project|
       project_issues_count = 0
       @status_fields_array.each do |status_id|
-        project_issues = Issue.where(assigned_to_id: @current_user, project_id: project.id, status: status_id)
+        project_issues = Issue.visible.where(assigned_to_id: @current_user, project_id: project.id, status: status_id)
         project_issues_count += project_issues.count
       end
       @project_issues_count[project.id] = project_issues_count
@@ -72,14 +72,14 @@
     @status_fields_array.each {|status_id|
       if @done_issue_statuses_array.include?(status_id) == false then
         # Case not done status
-        issues = Issue.where(assigned_to_id: @current_user).where(status: status_id)
+        issues = Issue.visible.where(assigned_to_id: @current_user).where(status: status_id)
         @issues_hash[status_id] = issues.order(updated_on: "DESC").limit(Kanban::Constants::SELECT_LIMIT)
       else
         # Case done status - show empty array if hiding done issues
         if settings[:hide_done_issues] == '1' then
           @issues_hash[status_id] = []
         else
-          issues = Issue.where(assigned_to_id: @current_user).where(status: status_id)
+          issues = Issue.visible.where(assigned_to_id: @current_user).where(status: status_id)
           @issues_hash[status_id] = issues.order(updated_on: "DESC").limit(Kanban::Constants::SELECT_LIMIT)
         end
       end
@@ -344,4 +344,4 @@
     });
   </script>
 
-</div> 
+</div>

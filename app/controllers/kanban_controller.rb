@@ -47,7 +47,8 @@ class KanbanController < ApplicationController
       project_users = @project.users
       
       # Get users who are assigned to issues in the project (including those without roles)
-      assigned_user_ids = Issue.where(project_id: @project.id)
+      assigned_user_ids = Issue.visible
+                               .where(project_id: @project.id)
                                .where.not(assigned_to_id: nil)
                                .pluck(:assigned_to_id)
                                .uniq
@@ -191,7 +192,7 @@ class KanbanController < ApplicationController
     end
 
     # Get issues related to display users
-    issues_for_projects = Issue.where(assigned_to_id: @user_id_array)
+    issues_for_projects = Issue.visible.where(assigned_to_id: @user_id_array)
       .where("updated_on >= '" + updated_from + "'")
       .where(get_issues_visibility_condition)
 
@@ -223,7 +224,7 @@ class KanbanController < ApplicationController
     @status_fields_array.each {|status_id|
       if @done_issue_statuses_array.include?(status_id) == false then
         # Case not closed status
-        issues = Issue.where(assigned_to_id: @user_id_array)
+        issues = Issue.visible.where(assigned_to_id: @user_id_array)
           .where(project_id: unique_project_id_array)
           .where(status: status_id)
           .where(get_issues_visibility_condition)
@@ -255,7 +256,8 @@ class KanbanController < ApplicationController
         end
       else
         # Case closed status
-        issues = Issue.where(assigned_to_id: @user_id_array)
+        issues = Issue.visible
+            .where(assigned_to_id: @user_id_array)
             .where(project_id: unique_project_id_array)
             .where(status: status_id)
             .where(get_issues_visibility_condition)
